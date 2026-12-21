@@ -68,7 +68,9 @@ echo "Rewriting include paths for flattened layout..."
 find "$RELEASE_DIR" -type f \( -name "*.h" -o -name "*.cpp" \) -print0 | while IFS= read -r -d '' file; do
     # Strip path prefixes like core/, services/, adapters/, src/, adapters/implementations/
     # Keep includes that start with esphome/
-    sed -i.bak -E 's|#include\s+"(esphome/[^\"]+)"|#include "\1"|; t; s|#include\s+"([^"]*/)+([^"/]+)"|#include "\2"|g' "$file" && rm -f "$file.bak"
+    # Separate -e expressions and [[:space:]] keep this portable to BSD sed (macOS)
+    sed -i.bak -E -e 's|#include[[:space:]]+"(esphome/[^"]+)"|#include "\1"|' -e t -e 's|#include[[:space:]]+"([^"]*/)+([^"/]+)"|#include "\2"|g' "$file"
+    rm -f "$file.bak"
 done
 
 # Add explicit WARNING and DO_NOT_EDIT markers, then mark files read-only
